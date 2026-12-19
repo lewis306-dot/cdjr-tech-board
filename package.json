@@ -1,0 +1,13 @@
+{
+  "name": "cdjr-tech-board",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "parse": "node scripts/parse-local.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0",
+    "exceljs": "^4.4.0",
+    "jszip": "^3.10.2"
+  }
+}

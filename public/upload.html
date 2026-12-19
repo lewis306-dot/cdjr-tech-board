@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>CDJR Tech Board — Upload</title>
+<style>
+  :root{--bg:#000;--panel:#111113;--line:#2a2a2e;--text:#fff;--mute:#9a9aa0;--lime:#22c55e;--yellow:#facc15;--red:#ef4444}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,Segoe UI,Arial,sans-serif;display:flex;justify-content:center;padding:40px 16px}
+  main{width:100%;max-width:640px}
+  h1{font-size:28px;margin:0 0 4px;border-left:5px solid var(--lime);padding-left:12px;letter-spacing:.5px}
+  p.sub{color:var(--mute);margin:0 0 28px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px}
+  label{display:block;font-weight:600;margin-bottom:6px}
+  .hint{color:var(--mute);font-size:14px;margin-top:6px}
+  input[type=password],input[type=file],textarea{width:100%;background:#000;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit}
+  textarea{min-height:120px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+  .row{display:flex;gap:10px;align-items:center;margin-top:10px}
+  button{background:var(--lime);color:#000;border:0;border-radius:8px;padding:12px 20px;font:700 16px system-ui;cursor:pointer}
+  button.ghost{background:transparent;border:1px solid var(--line);color:var(--mute);padding:8px 12px;font-size:14px;font-weight:600}
+  button:disabled{opacity:.5;cursor:default}
+  button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+  #result{white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;margin:0}
+  .ok{color:var(--lime)} .bad{color:#ff5a5f} .warn{color:var(--yellow)}
+  #status{font-weight:700;margin-bottom:8px}
+</style>
+</head>
+<body>
+<main>
+  <h1>CDJR TECH BOARD · UPLOAD</h1>
+  <p class="sub">Send the latest Lewis CDJR tech-hours workbook. The TVs pick it up within 5 minutes.</p>
+
+  <form id="f" class="card" autocomplete="off">
+    <label for="token">Upload token</label>
+    <input id="token" name="token" type="password" placeholder="INGEST_TOKEN" required>
+    <div class="row"><input id="remember" type="checkbox"><label for="remember" style="margin:0;font-weight:400">Remember on this device</label></div>
+
+    <div style="height:18px"></div>
+    <label for="file">Workbook (.xlsx)</label>
+    <input id="file" name="file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+    <div class="hint">Or paste board JSON below instead of choosing a file.</div>
+    <textarea id="json" placeholder='{"weekStart":"2026-12-14","main":[...],"express":[...]}'></textarea>
+
+    <div class="row" style="margin-top:16px"><button id="go" type="submit">Upload</button><button class="ghost" type="button" id="forget">Forget token</button></div>
+  </form>
+
+  <div class="card" id="out" hidden>
+    <div id="status"></div>
+    <pre id="result"></pre>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const KEY = 'cdjrTechBoardIngestToken';
+try { const t = localStorage.getItem(KEY); if (t) { $('token').value = t; $('remember').checked = true; } } catch (_) {}
+$('forget').onclick = () => { try { localStorage.removeItem(KEY); } catch (_) {} $('token').value = ''; $('remember').checked = false; };
+
+$('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const token = $('token').value.trim(), file = $('file').files[0], json = $('json').value.trim();
+  if (!file && !json) return show('bad', 'Choose a workbook or paste JSON.');
+  try { $('remember').checked ? localStorage.setItem(KEY, token) : localStorage.removeItem(KEY); } catch (_) {}
+  $('go').disabled = true; show('', 'Uploading…');
+  try {
+    const opts = { method: 'POST', headers: { authorization: 'Bearer ' + token } };
+    if (file) { opts.headers['content-type'] = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'; opts.body = file; }
+    else { JSON.parse(json); opts.headers['content-type'] = 'application/json'; opts.body = json; }
+    const r = await fetch('/api/ingest', opts);
+    const b = await r.json().catch(() => ({ ok: false, error: 'HTTP ' + r.status }));
+    if (b.ok) {
+      const w = (b.warnings || []);
+      show(w.length ? 'warn' : 'ok', w.length ? `Uploaded with ${w.length} warning${w.length > 1 ? 's' : ''}` : 'Uploaded',
+        `Week of: ${b.weekStart}` + (b.sheet ? `\nSheet: ${b.sheet}` : '') + `\nTechs: ${b.rows}\nWeek hours: ${b.weekHours}` + (w.length ? '\n\nWarnings:\n- ' + w.join('\n- ') : ''));
+      $('file').value = ''; $('json').value = '';
+    } else show('bad', 'Upload failed (' + r.status + ')', b.error || '');
+  } catch (err) { show('bad', 'Upload failed', err.message); }
+  $('go').disabled = false;
+});
+function show(cls, title, body = '') { $('out').hidden = false; $('status').className = cls; $('status').textContent = title; $('result').textContent = body; }
+</script>
+</body>
+</html>

@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lewis CDJR technician hours board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--deep:#111;--panel:#1c1c1c;--line:rgba(255,255,255,.12);--ink:#fff;--dim:rgba(255,255,255,.62);--faint:rgba(255,255,255,.28);--lime:#22c55e;--yel:#facc15;--red:#ef4444}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+body{color:var(--ink);font:500 22px/1.2 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,.big{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;background:var(--bg);transform-origin:center;padding:36px 44px 30px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--line);padding-bottom:20px}
+header .kick{font-size:24px;color:var(--lime);font-weight:600;margin-bottom:8px}
+header h1{font-size:60px}
+header h1 b{color:var(--lime);font-weight:800}
+.clock{text-align:right}
+.clock .t{font:700 64px/1 "Inter Tight",sans-serif}
+.clock .d{font-size:24px;color:var(--dim);margin-top:6px}
+
+main{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:32px;min-height:0}
+.card{background:var(--deep);border-radius:18px;padding:22px 26px;display:flex;flex-direction:column;min-height:0}
+.card h2{font-size:30px;display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:14px;white-space:nowrap}
+.card h2 small{font:500 20px Inter,sans-serif;color:var(--dim)}
+.board{display:grid;grid-template-columns:54px 205px repeat(6,minmax(0,1fr)) 112px 290px;column-gap:8px;align-items:center}
+.hd{font-size:18px;color:var(--dim);font-weight:600;padding-bottom:10px;border-bottom:1px solid var(--line);text-align:center}
+.hd.l{text-align:left}.hd.r{text-align:right}.hd.x{color:var(--faint)}
+.row{display:contents}
+.row>div{height:60px;display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.rk{font:800 34px "Inter Tight",sans-serif;color:var(--dim);justify-content:center}
+.row.top .rk{color:var(--lime)}
+.nm{font:700 30px/1 "Inter Tight",sans-serif;letter-spacing:.01em;flex-direction:column;align-items:flex-start!important;justify-content:center;white-space:nowrap}
+.nm small{font:500 16px/1.1 Inter,sans-serif;color:var(--dim);letter-spacing:0;margin-top:3px}
+.dy{justify-content:center}
+.dy span{display:block;width:100%;text-align:center;border-radius:8px;padding:7px 0;font-size:21px;letter-spacing:-.02em;font-weight:600}
+.dy span.e{color:var(--faint)}
+.dy span.x{color:var(--faint);font-size:15px;letter-spacing:0}
+.wk{font:800 40px "Inter Tight",sans-serif;justify-content:flex-end}
+.row.top .wk{color:var(--lime)}
+.wk.z{color:var(--dim)}
+.gl{flex-direction:column;align-items:stretch!important;justify-content:center;gap:7px;padding-left:12px}
+.gl .lab{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:19px;color:var(--dim);white-space:nowrap}
+.gl .lab b{color:var(--ink);font-weight:700}
+.tag{color:#000;background:var(--lime);border-radius:6px;padding:1px 8px;font-size:15px;font-weight:700;margin-left:8px}
+.bar{height:14px;background:rgba(255,255,255,.12);border-radius:7px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:7px}
+.bar i.at{background:var(--lime)}.bar i.near{background:var(--yel)}.bar i.lo{background:var(--red)}
+.gl .none{color:var(--faint);font-size:19px}
+.msg{grid-column:1/-1;font:600 30px/1.4 Inter,sans-serif;color:var(--dim);padding:80px 20px;text-align:center}
+
+.side{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:24px;min-height:0}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.kpi{background:var(--panel);border-radius:16px;padding:14px 22px}
+.kpi .l{font-size:19px;color:var(--dim);font-weight:600}
+.kpi .big{font-size:50px;margin-top:4px}
+.kpi .s{font-size:18px;color:var(--dim);margin-top:4px}
+.kpi.hi .big{color:var(--lime)}
+.xp{display:grid;grid-template-columns:40px minmax(0,1fr) 88px 240px;column-gap:12px;align-items:center}
+.xp .row>div{height:44px}
+.xp .rk{font-size:28px}
+.xp .nm{font-size:27px}
+.xp .wk{font-size:34px}
+.days{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;align-items:end;height:128px}
+.days .c{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.days .v{font:700 24px "Inter Tight",sans-serif;margin-bottom:6px}
+.days .b{flex:none;width:100%;background:rgba(255,255,255,.8);border-radius:8px 8px 0 0}
+.days .c.best .b{background:var(--lime)}
+.days .c.best .v{color:var(--lime)}
+.days .none .v{color:var(--faint)}
+.days .x .v{font:600 17px Inter,sans-serif}
+.days .n{font-size:19px;color:var(--dim);margin-top:8px}
+
+footer{display:flex;justify-content:space-between;gap:24px;font-size:17px;color:var(--dim)}
+footer #note{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+footer .upd{flex:none;display:flex;align-items:center;gap:8px;white-space:nowrap}
+footer .upd i{width:10px;height:10px;border-radius:50%;background:var(--lime)}
+footer .upd.stale{color:var(--yel)} footer .upd.stale i{background:var(--yel)}
+footer .upd.old{color:var(--red)} footer .upd.old i{background:var(--red)}
+footer .upd.wait i{background:var(--faint)}
+
+/* ===== Phone: stack the board vertically at full width. The TV layout above is untouched. ===== */
+html.phone,html.phone body{height:auto;overflow:visible}
+html.phone body{overflow-x:hidden}
+.phone #stage{position:static;width:auto;height:auto;transform:none!important;display:flex;flex-direction:column;gap:14px;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.phone header{order:-2;flex-direction:column;align-items:flex-start;gap:6px;padding-bottom:12px}
+.phone header .kick{font-size:13px;margin-bottom:2px}
+.phone header h1{font-size:26px;line-height:1.15}
+.phone .clock{display:none}
+.phone main,.phone .side{display:contents}
+.phone .kpis{order:-1;gap:10px}
+.phone .card{padding:14px;border-radius:14px}
+.phone .card h2{font-size:20px;flex-wrap:wrap;white-space:normal;gap:2px 10px;margin-bottom:6px}
+.phone .card h2 small{font-size:13px}
+.phone .kpi{padding:10px 14px;border-radius:12px}
+.phone .kpi .l{font-size:13px}
+.phone .kpi .big{font-size:30px;margin-top:2px}
+.phone .kpi .s{font-size:12px;margin-top:2px}
+.phone .board,.phone .xp{display:block}
+.phone .board .hd{display:none}
+.phone .row{display:grid;column-gap:5px;row-gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.phone .row:last-child{border-bottom:0}
+.phone .row>div,.phone .xp .row>div{height:auto;border-bottom:0}
+.phone .rk{grid-column:1;grid-row:1/span 3;font-size:22px;align-items:flex-start;padding-top:2px}
+.phone .board .row{grid-template-columns:28px repeat(6,minmax(0,1fr)) 64px}
+.phone .board .nm{grid-column:2/8;grid-row:1;font-size:20px}
+.phone .nm small{font-size:12px}
+.phone .board .wk{grid-column:8;grid-row:1;font-size:24px}
+.phone .board .dy{grid-row:2;flex-direction:column;align-items:stretch;gap:2px}
+.phone .dy::before{content:attr(data-d);font-size:10px;color:var(--faint);text-align:center}
+.phone .dy span{font-size:14px;padding:4px 0;border-radius:6px}
+.phone .dy span.x{font-size:10px;padding:6px 0}
+.phone .board .gl{grid-column:2/9;grid-row:3;padding-left:0;gap:5px}
+.phone .gl .lab{font-size:13px}
+.phone .tag{font-size:12px;padding:1px 6px}
+.phone .bar{height:8px}
+.phone .xp .row{grid-template-columns:28px minmax(0,1fr) auto}
+.phone .xp .rk{grid-row:1/span 2}
+.phone .xp .nm{grid-column:2;grid-row:1;font-size:20px}
+.phone .xp .wk{grid-column:3;grid-row:1;font-size:24px}
+.phone .xp .gl{grid-column:2/4;grid-row:2;padding-left:0;gap:5px}
+.phone .days{flex:none;height:118px;gap:8px}
+.phone .days .v{font-size:15px;margin-bottom:4px}
+.phone .days .x .v{font-size:11px}
+.phone .days .n{font-size:12px;margin-top:4px}
+.phone .msg{font-size:18px;padding:30px 10px}
+.phone footer{flex-direction:column;align-items:flex-start;gap:6px;font-size:12px}
+.phone footer #note{white-space:normal;overflow:visible}
+</style>
+</head>
+<body>
+<div id="stage">
+  <header>
+    <div>
+      <div class="kick">Lewis CDJR service · Technician flagged hours<span id="wk"></span></div>
+      <h1 id="headline">Technician flagged hours</h1>
+    </div>
+    <div class="clock"><div class="t" id="time"></div><div class="d" id="date"></div></div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Main shop <small>Ranked by week flagged hours · month to date vs goal</small></h2>
+      <div class="board" id="mainBoard"><div class="msg">Loading the latest hours…</div></div>
+    </section>
+    <div class="side">
+      <div class="kpis" id="kpis"></div>
+      <section class="card">
+        <h2>Express crew <small>Week · MTD vs goal</small></h2>
+        <div class="xp" id="xpBoard"></div>
+      </section>
+      <section class="card">
+        <h2>Shop hours by day <small>Every tech on the board</small></h2>
+        <div class="days" id="days"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer><span id="note"></span><span class="upd wait" id="upd"><i></i><span id="updated">Waiting for data</span></span></footer>
+</div>
+
+<script>
+{
+/* ============ CONFIG — edit these ============ */
+const CONFIG = {
+  // Month-to-date goal per tech. Main shop default, express default, and named exceptions.
+  goals: { main:168, express:126, byName:{ FRANKIE:252 } },
+  // MTD bar colours: green = at or over goal, yellow = from `near` up to goal, red = under `near`.
+  near: 0.90,
+  // Days the shop is closed: their cells read "Closed" when they have no hours.
+  closed: { "2026-12-24":"Christmas Eve", "2026-12-25":"Christmas", "2027-01-01":"New Year's Day" },
+  days: ["Mon","Tue","Wed","Thu","Fri","Sat"]
+};
+// Netlify: the board reads /api/board (the latest upload saved by the ingest function) and re-checks every few minutes.
+// Standalone file: data can be inlined as window.__INLINE_DATA__ and no fetching happens.
+const VIEW_KEY = new URLSearchParams(location.search).get("key");
+const FEED = { url:"/api/board" + (VIEW_KEY ? "?key=" + encodeURIComponent(VIEW_KEY) : ""), pollMinutes:5, staleHours:26, oldHours:50 };
+/* ============================================= */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const r1 = v => { const x = Math.round((v + Math.sign(v)*1e-9)*10)/10; return x === 0 ? 0 : x; };
+const f1 = v => r1(v).toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:1});
+const f2 = v => (Math.round(v*100)/100).toFixed(2);
+const fg = v => r1(v).toLocaleString("en-US",{maximumFractionDigits:1});
+const cap = s => s.charAt(0) + s.slice(1).toLowerCase();
+const and = a => a.length < 2 ? a.join("") : a.slice(0,-1).join(", ") + " & " + a[a.length-1];
+const pad = n => String(n).padStart(2,"0");
+const md = dt => dt.toLocaleDateString("en-US",{month:"short",day:"numeric"});
+const DAYS = CONFIG.days;
+const band = p => p >= 1 - 1e-9 ? "at" : p >= CONFIG.near - 1e-9 ? "near" : "lo";
+
+let DATA = null, THROUGH = null;
+
+function render(data) {
+  const MAIN = data.main || [], EXPRESS = data.express || [];
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data.weekStart || "")) throw new Error("the upload has no week start date");
+
+  const [Y,M,D] = data.weekStart.split("-").map(Number);
+  const dates = DAYS.map((_,i) => new Date(Y, M-1, D+i));
+  const closed = dates.map(dt => CONFIG.closed[`${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}`] || null);
+  const sat = dates[DAYS.length-1];
+  const weekLabel = `${md(dates[0])} – ${dates[0].getMonth()===sat.getMonth() ? sat.getDate() : md(sat)}`;
+
+  // Each row = the tech plus any helpers (Frankie incl. Dylan), added day by day.
+  // Week = Mon–Sat + any week-only adjustment. Ties share a rank.
+  const crew = t => [t, ...(t.with || [])];
+  const daysOf = t => DAYS.map((_,i) => { const v = crew(t).map(m=>m.d?.[i]).filter(x=>x!=null); return v.length ? v.reduce((a,b)=>a+b,0) : null; });
+  const rankIt = (arr, def) => {
+    const s = arr.map(t => {
+      const d = daysOf(t);
+      const wk = d.reduce((a,b)=>a+(b||0),0) + crew(t).reduce((a,m)=>a+(m.adj||0),0);
+      const mtdVals = crew(t).map(m=>m.mtd).filter(x=>x!=null);
+      return {...t, days:d, wk, mt: mtdVals.length ? mtdVals.reduce((a,b)=>a+b,0) : null, goal: CONFIG.goals.byName[t.n] ?? def};
+    }).sort((a,b)=>b.wk-a.wk);
+    s.forEach(t => { t.rk = 1 + s.filter(o => o.wk > t.wk + 1e-9).length; });
+    return s;
+  };
+  const main = rankIt(MAIN, CONFIG.goals.main), xp = rankIt(EXPRESS, CONFIG.goals.express);
+
+  // Daily cells: brighter green = more hours that day
+  const maxDay = Math.max(1, ...main.flatMap(t=>t.days.map(v=>v||0)));
+  const cell = (t,v,i) => {
+    if (v==null) return `<div class="dy" data-d="${DAYS[i]}">${closed[i] ? `<span class="x">Closed</span>` : `<span class="e">–</span>`}</div>`;
+    const a = Math.max(0, Math.min(1, v/maxDay));
+    const parts = crew(t).filter(m=>m.d?.[i]!=null);
+    const tip = parts.length > 1 ? parts.map(m=>`${cap(m.n)} ${f2(m.d[i])}`).join(" + ") : `${f2(v)} hrs`;
+    return `<div class="dy" data-d="${DAYS[i]}" title="${esc(DAYS[i] + ": " + tip)}"><span style="background:rgba(34,197,94,${(0.08+a*0.85).toFixed(2)});color:${a>0.5?"#000":"#fff"}">${f1(v)}</span></div>`;
+  };
+  const mtdCell = t => {
+    if (t.mt == null) return `<div class="gl"><span class="none">No MTD in this upload</span></div>`;
+    const p = t.mt / t.goal, k = band(p);
+    const pct = k==="at" ? Math.round(p*100) : Math.floor(p*100);
+    return `<div class="gl" title="${esc(`Month to date ${f2(t.mt)} of ${t.goal} goal`)}"><div class="lab"><span><b>${f1(t.mt)}</b> / ${fg(t.goal)}${k==="at"?'<span class="tag">At goal</span>':''}</span><b>${pct}%</b></div>
+      <div class="bar"><i class="${k}" style="width:${Math.max(0,Math.min(100,p*100)).toFixed(1)}%"></i></div></div>`;
+  };
+  const wkCell = t => {
+    const adj = crew(t).reduce((a,m)=>a+(m.adj||0),0);
+    return `<div class="wk${t.wk < 1e-9 ? " z" : ""}" title="Week: ${f2(t.wk)} hrs${Math.abs(adj) > 1e-9 ? ` (incl. week-only ${f2(adj)})` : ""}">${f1(t.wk)}</div>`;
+  };
+
+  $("mainBoard").innerHTML = main.length ?
+    `<div class="hd">#</div><div class="hd l">Technician</div>` +
+    DAYS.map((d,i)=>`<div class="hd${closed[i] ? " x" : ""}">${d}</div>`).join("") +
+    `<div class="hd r">Week</div><div class="hd l" style="padding-left:12px">Month to date</div>` +
+    main.map(t=>`<div class="row${t.rk<=3 && t.wk > 1e-9?" top":""}">
+      <div class="rk">${t.rk}</div>
+      <div class="nm">${esc(t.n)}${t.with?.length?`<small>incl. ${esc(and(t.with.map(m=>m.n)))}</small>`:""}</div>
+      ${t.days.map((v,i)=>cell(t,v,i)).join("")}
+      ${wkCell(t)}
+      ${mtdCell(t)}
+    </div>`).join("")
+    : `<div class="msg">No main shop rows in the latest upload.</div>`;
+
+  $("xpBoard").innerHTML = xp.map(t=>`<div class="row${t.rk===1 && t.wk > 1e-9?" top":""}">
+      <div class="rk">${t.rk}</div><div class="nm">${esc(t.n)}</div>
+      ${wkCell(t)}${mtdCell(t)}
+    </div>`).join("");
+
+  // Shop totals: every row on the board, helpers and express included (excluded rows never reach the board)
+  const all = [...main, ...xp];
+  const shopDay = DAYS.map((_,i) => {
+    const v = [...MAIN, ...EXPRESS].flatMap(crew).map(m=>m.d?.[i]).filter(x=>x!=null);
+    return v.length ? v.reduce((a,b)=>a+b,0) : null;
+  });
+  const shown = shopDay.filter(v=>v!=null);
+  const shopWk = all.reduce((a,t)=>a+t.wk,0);
+  const hasMtd = all.some(t=>t.mt!=null);
+  const shopMtd = all.reduce((a,t)=>a+(t.mt||0),0);
+  const shopGoal = all.reduce((a,t)=>a+t.goal,0);
+  const last = shopDay.reduce((k,v,i)=>v==null?k:i,-1);
+  const bestI = shown.length ? shopDay.indexOf(Math.max(...shown)) : -1;
+  const toGo = shopGoal - shopMtd;
+
+  $("kpis").innerHTML = [
+    {l:"Shop hours this week", v:f1(shopWk), s: last >= 0 ? `${DAYS[0]} – ${DAYS[last]}${last < DAYS.length-1 ? " so far" : ""}` : "No hours yet", hi:true},
+    {l:"Month to date", v: hasMtd ? f1(shopMtd) : "–", s: hasMtd ? `${Math.floor(shopMtd/shopGoal*100)}% of ${fg(shopGoal)} goal` : "Not in this upload"},
+    hasMtd ? (toGo >= 0 ? {l:"Hours to shop goal", v:f1(toGo), s:"Whole shop"} : {l:"Over shop goal by", v:f1(-toGo), s:"Whole shop"})
+           : {l:"Hours to shop goal", v:"–", s:"Needs MTD"},
+    bestI >= 0 ? {l:"Best day", v:f1(shopDay[bestI]), s:`${DAYS[bestI]} · whole shop`} : {l:"Best day", v:"–", s:"No hours yet"}
+  ].map(k=>`<div class="kpi${k.hi?" hi":""}"><div class="l">${k.l}</div><div class="big">${k.v}</div><div class="s">${k.s}</div></div>`).join("");
+
+  const dMax = Math.max(1, ...shown);
+  $("days").innerHTML = shopDay.map((v,i)=> v==null
+    ? `<div class="c none${closed[i] ? " x" : ""}"><div class="v">${closed[i] ? "Closed" : "–"}</div><div class="n">${DAYS[i]}</div></div>`
+    : `<div class="c${i===bestI?" best":""}" title="${DAYS[i]}: ${f2(v)} hrs"><div class="v">${f1(v)}</div><div class="b" style="height:${Math.max(4,v/dMax*72).toFixed(0)}px"></div><div class="n">${DAYS[i]}</div></div>`
+  ).join("");
+
+  const leads = main.filter(t=>t.rk===1 && t.wk > 1e-9);
+  $("headline").innerHTML = leads.length
+    ? `${leads.map(t=>`<b>${esc(cap(t.n))}</b>`).join(" and ")} ${leads.length>1?"lead":"leads"} the shop with ${f1(leads[0].wk)} hours this week`
+    : "Technician flagged hours";
+  const holidays = closed.filter(Boolean);
+  $("wk").textContent = ` · Week of ${weekLabel}` + (holidays.length ? ` · Closed ${and(holidays)}` : "");
+
+  const helped = main.filter(t=>t.with?.length).map(t=>`${cap(t.n)} includes ${and(t.with.map(m=>m.n))}`);
+  const named = Object.entries(CONFIG.goals.byName).map(([n,g])=>`${g} ${cap(n)}`);
+  $("note").textContent = [ ...helped,
+    `MTD goals: ${CONFIG.goals.main} main · ${named.join(" · ")}${named.length ? " · " : ""}${CONFIG.goals.express} express`,
+    `Bars: green = at goal · yellow = ${Math.round(CONFIG.near*100)}–99% · red = under ${Math.round(CONFIG.near*100)}%` ].join(" · ");
+
+  THROUGH = last >= 0 ? `${DAYS[last]} ${dates[last].getMonth()+1}/${dates[last].getDate()}` : null;
+  DATA = data;
+  freshness();
+}
+
+// Updated pill: green dot when fresh, yellow when older than staleHours, red when older than oldHours.
+function freshness(){
+  const el = $("upd"), txt = $("updated");
+  if (!DATA) return;
+  const ref = DATA.asOf || DATA.receivedAt;   // age of the data itself, not of the upload
+  const t = ref ? new Date(ref) : null;
+  const hrs = t ? (Date.now()-t.getTime())/36e5 : 0;
+  el.classList.remove("wait");
+  el.classList.toggle("stale", hrs>=FEED.staleHours && hrs<FEED.oldHours);
+  el.classList.toggle("old", hrs>=FEED.oldHours);
+  const when = t ? t.toLocaleString("en-US",{weekday:"short",hour:"numeric",minute:"2-digit"}) : "";
+  txt.textContent = (hrs>=FEED.staleHours ? "Data delayed · updated " : "Updated ") + when + (THROUGH ? ` · hours through ${THROUGH}` : "");
+}
+function showMsg(text){
+  $("mainBoard").innerHTML = `<div class="msg">${esc(text)}</div>`;
+  $("updated").textContent = "Waiting for data";
+}
+
+let lastStamp = null;
+async function getJSON(u){ const r = await fetch(u+(u.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"}); if(!r.ok) throw new Error(r.status); return r.json(); }
+async function poll(){
+  try{
+    const d = await getJSON(FEED.url);
+    if (d && d.main) {
+      const stamp = d.receivedAt || d.asOf;
+      if (stamp !== lastStamp) {
+        lastStamp = stamp;
+        try { render(d); } catch (err) { if (!DATA) showMsg("The latest upload couldn’t be shown: " + err.message + "."); }
+      }
+    }
+  }catch(e){
+    if (!DATA) showMsg(String(e.message)==="401" ? (VIEW_KEY ? "This board link’s key doesn’t match the site’s BOARD_VIEW_KEY." : "This board link is missing its view key. Add ?key=… to the end of the address.") : "Waiting for the first data upload…");
+  }
+  freshness();
+}
+
+const tick = () => {
+  const n = new Date();
+  $("time").textContent = n.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+  $("date").textContent = n.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
+};
+tick(); setInterval(tick, 15000);
+
+if (window.__INLINE_DATA__) { render(window.__INLINE_DATA__); setInterval(freshness, 60000); }
+else { poll(); setInterval(poll, FEED.pollMinutes*60000); }
+
+// Reload once a day at 4 AM so the TVs pick up any change to this page
+const now = new Date(), next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (now.getHours() >= 4 ? 1 : 0), 4, 0, 0);
+setTimeout(() => location.reload(), next - now);
+
+const st = $("stage");
+// Phones and other small screens get the stacked layout; TVs get the 1920×1080 board scaled to fit
+const PHONE = matchMedia("(max-width: 900px), (max-height: 500px)");
+const fit = () => {
+  const phone = PHONE.matches;
+  document.documentElement.classList.toggle("phone", phone);
+  if (phone) { st.style.transform = ""; return; }
+  const s = Math.min(innerWidth/1920, innerHeight/1080);
+  st.style.transform = `translate(-50%,-50%) scale(${s})`;
+};
+const ro = new ResizeObserver(fit); ro.observe(document.documentElement); PHONE.addEventListener("change", fit); fit();
+}
+</script>
+</body>
+</html>
