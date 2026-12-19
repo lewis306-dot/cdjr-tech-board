@@ -21,6 +21,8 @@ header{display:flex;justify-content:space-between;align-items:flex-end;border-bo
 header .kick{font-size:24px;color:var(--lime);font-weight:600;margin-bottom:8px}
 header h1{font-size:60px}
 header h1 b{color:var(--lime);font-weight:800}
+header .mode{display:inline-block;color:#000;background:var(--yel);border-radius:8px;padding:2px 12px;margin-right:14px;font-weight:800}
+header .mode:empty{display:none}
 .clock{text-align:right}
 .clock .t{font:700 64px/1 "Inter Tight",sans-serif}
 .clock .d{font-size:24px;color:var(--dim);margin-top:6px}
@@ -91,6 +93,7 @@ html.phone body{overflow-x:hidden}
 .phone #stage{position:static;width:auto;height:auto;transform:none!important;display:flex;flex-direction:column;gap:14px;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 .phone header{order:-2;flex-direction:column;align-items:flex-start;gap:6px;padding-bottom:12px}
 .phone header .kick{font-size:13px;margin-bottom:2px}
+.phone header .mode{padding:1px 8px;margin-right:8px;border-radius:6px}
 .phone header h1{font-size:26px;line-height:1.15}
 .phone .clock{display:none}
 .phone main,.phone .side{display:contents}
@@ -138,7 +141,7 @@ html.phone body{overflow-x:hidden}
 <div id="stage">
   <header>
     <div>
-      <div class="kick">Lewis CDJR service · Technician flagged hours<span id="wk"></span></div>
+      <div class="kick"><span class="mode" id="mode"></span>Lewis CDJR service · Technician flagged hours<span id="wk"></span></div>
       <h1 id="headline">Technician flagged hours</h1>
     </div>
     <div class="clock"><div class="t" id="time"></div><div class="d" id="date"></div></div>
@@ -146,7 +149,7 @@ html.phone body{overflow-x:hidden}
 
   <main>
     <section class="card">
-      <h2>Main shop <small>Ranked by week flagged hours · month to date vs goal</small></h2>
+      <h2>Main shop <small id="mainNote">Ranked by week flagged hours · month to date vs goal</small></h2>
       <div class="board" id="mainBoard"><div class="msg">Loading the latest hours…</div></div>
     </section>
     <div class="side">
@@ -196,10 +199,12 @@ const md = dt => dt.toLocaleDateString("en-US",{month:"short",day:"numeric"});
 const DAYS = CONFIG.days;
 const band = p => p >= 1 - 1e-9 ? "at" : p >= CONFIG.near - 1e-9 ? "near" : "lo";
 
-let DATA = null, THROUGH = null;
+let DATA = null, THROUGH = null, RECAP = false;
 
 function render(data) {
   const MAIN = data.main || [], EXPRESS = data.express || [];
+  // view comes from /api/board: "recap" = a finished earlier week (shown until Monday 3 PM), "live" = this week
+  RECAP = data.view === "recap";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data.weekStart || "")) throw new Error("the upload has no week start date");
 
   const [Y,M,D] = data.weekStart.split("-").map(Number);
@@ -279,7 +284,7 @@ function render(data) {
   const toGo = shopGoal - shopMtd;
 
   $("kpis").innerHTML = [
-    {l:"Shop hours this week", v:f1(shopWk), s: last >= 0 ? `${DAYS[0]} – ${DAYS[last]}${last < DAYS.length-1 ? " so far" : ""}` : "No hours yet", hi:true},
+    {l:RECAP ? "Shop hours last week" : "Shop hours this week", v:f1(shopWk), s: last >= 0 ? `${DAYS[0]} – ${DAYS[last]}${RECAP ? " · final" : last < DAYS.length-1 ? " so far" : ""}` : "No hours yet", hi:true},
     {l:"Month to date", v: hasMtd ? f1(shopMtd) : "–", s: hasMtd ? `${Math.floor(shopMtd/shopGoal*100)}% of ${fg(shopGoal)} goal` : "Not in this upload"},
     hasMtd ? (toGo >= 0 ? {l:"Hours to shop goal", v:f1(toGo), s:"Whole shop"} : {l:"Over shop goal by", v:f1(-toGo), s:"Whole shop"})
            : {l:"Hours to shop goal", v:"–", s:"Needs MTD"},
@@ -294,10 +299,14 @@ function render(data) {
 
   const leads = main.filter(t=>t.rk===1 && t.wk > 1e-9);
   $("headline").innerHTML = leads.length
-    ? `${leads.map(t=>`<b>${esc(cap(t.n))}</b>`).join(" and ")} ${leads.length>1?"lead":"leads"} the shop with ${f1(leads[0].wk)} hours this week`
+    ? (RECAP
+      ? `${leads.map(t=>`<b>${esc(cap(t.n))}</b>`).join(" and ")} finished last week on top with ${f1(leads[0].wk)} hours`
+      : `${leads.map(t=>`<b>${esc(cap(t.n))}</b>`).join(" and ")} ${leads.length>1?"lead":"leads"} the shop with ${f1(leads[0].wk)} hours this week`)
     : "Technician flagged hours";
   const holidays = closed.filter(Boolean);
   $("wk").textContent = ` · Week of ${weekLabel}` + (holidays.length ? ` · Closed ${and(holidays)}` : "");
+  $("mode").textContent = RECAP ? "Last week’s recap" : "";
+  $("mainNote").textContent = RECAP ? "Final week rankings · month to date at week’s end vs goal" : "Ranked by week flagged hours · month to date vs goal";
 
   const helped = main.filter(t=>t.with?.length).map(t=>`${cap(t.n)} includes ${and(t.with.map(m=>m.n))}`);
   const named = Object.entries(CONFIG.goals.byName).map(([n,g])=>`${g} ${cap(n)}`);
@@ -314,6 +323,11 @@ function render(data) {
 function freshness(){
   const el = $("upd"), txt = $("updated");
   if (!DATA) return;
+  if (RECAP) {   // a finished week isn't "delayed"; say when the current week takes over
+    el.classList.remove("wait","stale","old");
+    txt.textContent = DATA.waiting ? `Recap · waiting for this week’s first upload` : `Final recap${THROUGH ? ` · hours through ${THROUGH}` : ""} · This week’s board starts Monday 3:00 PM`;
+    return;
+  }
   const ref = DATA.asOf || DATA.receivedAt;   // age of the data itself, not of the upload
   const t = ref ? new Date(ref) : null;
   const hrs = t ? (Date.now()-t.getTime())/36e5 : 0;
@@ -334,7 +348,7 @@ async function poll(){
   try{
     const d = await getJSON(FEED.url);
     if (d && d.main) {
-      const stamp = d.receivedAt || d.asOf;
+      const stamp = (d.receivedAt || d.asOf) + "|" + d.view + "|" + d.waiting;
       if (stamp !== lastStamp) {
         lastStamp = stamp;
         try { render(d); } catch (err) { if (!DATA) showMsg("The latest upload couldn’t be shown: " + err.message + "."); }

@@ -21,7 +21,7 @@ Same setup as `lfs-tech-board` and the sales board: its own repo, its own Netlif
 | `public/upload.html` | Browser upload page for Muse or a person: token, workbook or JSON, then the result. |
 | `netlify/functions/ingest.mjs` | `POST /api/ingest`. Takes the workbook (raw bytes or multipart field `file`) or board JSON, then parses, checks and saves it. Keeps every upload under `history/`. |
 | `netlify/functions/board.mjs` | `GET /api/board` returns the latest data. `GET /api/status` returns when the last upload came in, how old it is, and any parser warnings. |
-| `netlify/lib/handlers.mjs` | The logic behind both endpoints. |
+| `netlify/lib/handlers.mjs` | The logic behind both endpoints, including which week the TVs show (recap until Monday 3 PM). |
 | `netlify/lib/parse-workbook.mjs` | Reads the workbook's Dashboard or Daily entry sheet (whichever holds the latest week with hours): the week, the Main block with helper rows, and the Express detail block. Columns are found by header name. |
 | `netlify/lib/clean.mjs` | Checks every upload and keeps only what the board shows. |
 | `scripts/parse-local.mjs` | `npm run parse -- path/to/workbook.xlsx` shows what the site would read from a workbook, without uploading it. |
@@ -98,6 +98,17 @@ The workbook needs a sheet whose name starts with `Dashboard` (week from a title
 - Leave 9999 and Mikey out of the JSON.
 
 **What comes back:** `200 {"ok":true,"weekStart":"2026-12-07","sheet":"Dashboard Dec 7-12","rows":15,"weekHours":334.55,"warnings":[…]}`. On failure: `401` bad token, `415` not an xlsx, `400`/`422` with the reason.
+
+## Recap vs current week
+
+The board switches weeks every **Monday at 3:00 PM Central** (`CUTOVER` in `netlify/lib/handlers.mjs`):
+
+- **Before Monday 3:00 PM** it shows **last week's recap**: a yellow "Last week's recap" tag, "Tino finished last week on top with 42.9 hours", final week totals and month to date as of the week's end.
+- **From Monday 3:00 PM** it shows the **current week** as it builds, through Saturday and Sunday.
+- Every upload is also saved under `week/<Monday>`, so a Monday-morning upload of the new week doesn't replace the recap early.
+- If 3:00 PM Monday arrives and the new week has no upload yet, the recap stays up and the footer says it's waiting for this week's first upload.
+- The TVs check every 5 minutes, so the switch shows by 3:05 PM.
+- `GET /api/board?key=…&week=2026-12-07` shows a given week, for checking. `/api/status` also reports which view and week the TVs are showing.
 
 ## Goals and colours
 
